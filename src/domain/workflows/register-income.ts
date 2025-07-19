@@ -1,19 +1,21 @@
-import type { E } from "../../shared/fp.js";
+import type { E, TE } from "../../shared/fp.js";
+import type { StorageConnection } from "../../infrastructure/storage.js";
+import type { ValidationErrorList } from "../../shared/validation.js";
 import type { Income } from "../income.js";
 
-export type RegisterIncomeWorkflow = (
-  validateIncome: ValidateIncome
-) => (
-  saveIncomeToStorage: SaveIncomeToStorage
-) => (unvalidatedIncome: UnvalidatedIncome) => E.Either<RegisteredIncome, RegisterIncomeWorkflowError>;
+export type RegisterIncomeWorkflow =
+  (storageConnection: StorageConnection) =>
+  (validateIncome: ValidateIncome) =>
+  (saveIncomeToStorage: SaveIncomeToStorage) =>
+  (unvalidatedIncome: UnvalidatedIncome) => TE.TaskEither<RegisterIncomeWorkflowError, Income>;
 
-type RegisterIncomeWorkflowError = Tag<ValidationError | StorageError, "register-income-workflow-error">;
+export type UnvalidatedIncome = Tag<Income, "unvalidated-income">;
+export type RegisterIncomeWorkflowError = ValidationError | StorageError;
 
-type UnvalidatedIncome = Tag<Income, "unvalidated-income">;
-type RegisteredIncome = Tag<Income, "registered-income">;
+export type ValidateIncome = (unvalidated: UnvalidatedIncome) => E.Either<ValidationError, Income>;
+export type ValidationError = Failure<'invalid-income', ValidationErrorList>
 
-type ValidateIncome = (unvalidated: UnvalidatedIncome) => E.Either<Income, ValidationError>;
-type ValidationError = Tag<"invalid-date" | "invalid-amount", "income-validation-error">;
-
-type SaveIncomeToStorage = (storage: unknown) => (income: Income) => E.Either<Income, StorageError>;
-type StorageError = Tag<unknown, "storage-error">;
+export type SaveIncomeToStorage =
+  (storageConnection: StorageConnection) =>
+  (income: Income) => TE.TaskEither<StorageError, Income>;
+export type StorageError = Failure<'storage-error', never>

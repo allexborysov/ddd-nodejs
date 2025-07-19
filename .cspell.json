@@ -1,1 +1,1 @@
-{ "version": "1.0", "language": "en", "ignoreWords": ["unvalidated"] }
+{ "version": "1.0", "language": "en", "ignoreWords": ["unvalidated", "ZodIssue"] }

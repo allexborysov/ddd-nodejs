@@ -3,8 +3,10 @@
   "tabWidth": 2,
   "semi": true,
   "singleQuote": false,
-  "printWidth": 130,
+  "printWidth": 118,
   "bracketSameLine": true,
   "arrowParens": "always",
-  "objectWrap": "collapse"
+  "objectWrap": "collapse",
+  "useTabs": false
+
 }

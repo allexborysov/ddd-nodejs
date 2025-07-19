@@ -1,27 +1,20 @@
-import z from "zod";
-import { O } from "../shared/fp.js";
+import { core, iso, number, string, object } from "zod";
+import { E } from "../shared/fp.js";
 
 export type IncomeDate = Tag<ISOString, "income-date">;
 export type IncomeAmount = Tag<number, "income-amount">;
 export type IncomeSource = Tag<string, "income-source">;
 
 export type Income = Tag<{ date: IncomeDate; amount: IncomeAmount; source: IncomeSource }, "income">;
+export type UnvalidatedIncome = Tag<Income, "unvalidated-income">;
 
-export const makeIncomeDate = (from: ISOString): O.Option<IncomeDate> => {
-  const contract = z.date();
-  return O.some(contract.safeParse(from).data?.toISOString() as IncomeDate);
-};
+export const IncomeContract = object({
+  date: iso.datetime(),
+  amount: number().positive(),
+  source: string().min(2)
+} satisfies AnyValueRecord<Income>);
 
-export const makeIncomeAmount = (from: number): O.Option<IncomeAmount> => {
-  const contract = z.number().positive();
-  return O.some(contract.safeParse(from).data as IncomeAmount);
-};
-
-export const makeIncomeSource = (from: string): O.Option<IncomeSource> => {
-  const contract = z.string().min(2);
-  return O.some(contract.safeParse(from).data as IncomeSource);
-};
-
-export const makeIncome = (date: IncomeDate, amount: IncomeAmount, source: IncomeSource) => {
-  return { date, amount, source };
+export const makeIncome = (from: unknown): E.Either<core.$ZodIssue[], Income> => {
+  const { success, error, data } = IncomeContract.safeParse(from);
+  return success ? E.right(data as Income) : E.left(error.issues);
 };

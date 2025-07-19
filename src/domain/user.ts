@@ -1,15 +1,14 @@
-import z from "zod";
-import { O } from "../shared/fp.js";
-import type { Currency } from "./finance.js";
+import { core, email, object } from "zod";
+import { E } from "../shared/fp.js";
 
 export type Email = Tag<string, "email">;
-export type User = Tag<{ email: Email; currency: Currency }, "user">;
+export type User = Tag<{ email: Email; }, "user">;
 
-export const makeEmail = (from: string): O.Option<Email> => {
-  const contract = z.email();
-  return O.some(contract.safeParse(from).data as Email);
-};
+export const UserContact = object({
+  email: email(),
+} satisfies AnyValueRecord<User>)
 
-export const makeUser = (email: Email, currency: Currency): User => {
-  return { email, currency } as User;
+export const makeUser = (from: unknown): E.Either<core.$ZodIssue[], User> => {
+  const { success, error, data } = UserContact.safeParse(from);
+  return success ? E.right(data as User) : E.left(error.issues);
 };
